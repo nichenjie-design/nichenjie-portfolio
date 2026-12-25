@@ -884,6 +884,25 @@ section {
 .about-spec-row:last-child { border-bottom: none; }
 .about-spec-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gray); letter-spacing: 0.05em; }
 .about-spec-value { font-weight: 700; text-align: right; color: var(--ink); }
+
+/* === About Detail (专业技能 / 培训经历) === */
+.about-detail {
+  grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr;
+  border-top: 2px solid var(--ink); margin-top: 10px;
+}
+.about-detail-block { padding: 22px 30px 4px 0; }
+.about-detail-block + .about-detail-block { border-left: 1px solid var(--paper-darker); padding-left: 30px; padding-right: 0; }
+.about-detail-label {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.16em; color: var(--ikb); margin-bottom: 10px;
+}
+.about-detail-label span { color: var(--gray); font-weight: 400; letter-spacing: 0.1em; }
+.about-detail-block p { font-size: 0.94rem; line-height: 1.85; color: var(--ink-2); text-align: justify; }
+@media (max-width: 900px) {
+  .about-detail { grid-template-columns: 1fr; }
+  .about-detail-block { padding-right: 0; }
+  .about-detail-block + .about-detail-block { border-left: none; border-top: 1px solid var(--paper-darker); padding-left: 0; padding-top: 20px; margin-top: 18px; }
+}
 .about-spec-value.red { color: var(--ikb); }
 
 /* === Certificates === */
@@ -1679,6 +1698,16 @@ section {
     <div class="about-spec-row"><span class="about-spec-label">MAJOR / 专业</span><span class="about-spec-value">环境设计</span></div>
     <div class="about-spec-row"><span class="about-spec-label">GPA / 绩点</span><span class="about-spec-value">3.6 · 专业前10%</span></div>
     <div class="about-spec-row"><span class="about-spec-label">STATUS / 状态</span><span class="about-spec-value red">寻求机会中</span></div>
+  </div>
+  <div class="about-detail">
+    <div class="about-detail-block">
+      <div class="about-detail-label">SKILLS <span>/ 专业技能</span></div>
+      <p>环境设计专业背景，系统学过建筑与室内构造、装饰材料与施工图。能做三视图、爆炸图和节点大样，会做材料打样与色板比对，熟悉木作、金属件与涂料饰面的基本做法。软件熟练 AutoCAD、SketchUp、Rhino、D5 Render、PS、InDesign，会用 Blender 和 UE5，也能用 AIGC 工具做方案可视化。日语 CJT 四级，可读日文技术资料。</p>
+    </div>
+    <div class="about-detail-block">
+      <div class="about-detail-label">TRAINING <span>/ 培训经历</span></div>
+      <p>在张家港丰辉教育培训中心做服务课程培训师实习两个月，独立负责课程讲授和实操带教：先按学员基础把内容拆成分步流程，讲一遍、示范一遍、再逐个纠正动作，课后收集反馈去改讲解口径和操作手册。在日本千叶大学交换的半年是另一种训练，中日联合设计工作坊要求每轮都交实物模型，讲评会上要用日语陈述方案、当场回答老师和同学的质疑。另外通过 IITC 的 AIGC 设计师和数字艺术设计师两项认证培训，系统梳理了从提示词到出图、再到方案呈现的完整 AI 工作流。</p>
+    </div>
   </div>
 </section>
 
