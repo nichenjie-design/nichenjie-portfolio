@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>神隐之庭 · 交互式场景 KAMIKAKUSHI</title>
+<style>
+:root{--ink:#f2ead9;--ink-dim:#b9ad96;--paper:#14110e;--panel:rgba(18,15,12,.78);--line:rgba(242,234,217,.16);--verm:#d0532f;--gold:#c9a25a;--blue:#4a6bff;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b0908;color:var(--ink);font-family:var(--serif)}
+#app{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+.brand{position:fixed;top:26px;left:30px;z-index:5;pointer-events:none;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.brand .k{font:700 11px var(--mono);letter-spacing:.24em;color:var(--verm);margin-bottom:8px}
+.brand h1{font-size:30px;font-weight:900;letter-spacing:.1em;line-height:1.1}
+.brand .en{font:500 10px var(--mono);letter-spacing:.32em;color:var(--ink-dim);margin-top:7px}
+.brand .sub{font-size:12px;color:var(--ink-dim);margin-top:8px;max-width:330px;line-height:1.65}
+.panel{position:fixed;z-index:6;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#states{left:30px;bottom:28px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:372px}
+#states .lbl{font:700 10px var(--mono);letter-spacing:.2em;color:var(--ink-dim)}
+.seg{display:flex;gap:5px}
+.seg button{flex:1;background:transparent;border:1px solid var(--line);color:var(--ink);padding:7px 8px;font:600 12.5px var(--serif);letter-spacing:.06em;cursor:pointer;transition:.2s;white-space:nowrap}
+.seg button:hover{border-color:var(--gold)}
+.seg button.on{background:var(--verm);border-color:var(--verm);color:#fff}
+.seg button.on.night{background:var(--blue);border-color:var(--blue)}
+.row{display:flex;align-items:center;gap:10px}
+.row input[type=range]{flex:1;accent-color:var(--gold);height:3px}
+.row .val{font:11px var(--mono);color:var(--ink-dim);min-width:38px;text-align:right}
+.toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-dim);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--verm)}
+#cams{right:30px;bottom:28px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:170px}
+#cams button{background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 12px;font:600 12.5px var(--serif);letter-spacing:.06em;cursor:pointer;text-align:left;display:flex;justify-content:space-between;gap:14px;transition:.2s}
+#cams button:hover{border-color:var(--gold);color:var(--gold)}
+#cams button span{font:10px var(--mono);color:var(--ink-dim)}
+.hotspot{position:fixed;z-index:4;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;transition:opacity .25s}
+.hotspot .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--verm);background:rgba(20,17,14,.55);display:flex;align-items:center;justify-content:center;font:700 10px var(--mono);color:#fff;box-shadow:0 0 0 4px rgba(208,83,47,.18)}
+.hotspot:hover .dot{background:var(--verm)}
+.hotspot .tag{position:absolute;left:28px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12.5px;letter-spacing:.06em;background:rgba(18,15,12,.82);border:1px solid var(--line);padding:4px 9px;color:var(--ink)}
+#info{position:fixed;left:30px;top:180px;z-index:6;width:290px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--verm);padding:14px 16px;display:none;backdrop-filter:blur(10px)}
+#info h3{font-size:16px;font-weight:900;letter-spacing:.06em;margin-bottom:6px}
+#info p{font-size:12.5px;line-height:1.8;color:var(--ink-dim)}
+#info .close{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--ink-dim);cursor:pointer;font-size:14px}
+#load{position:fixed;inset:0;z-index:20;background:#0d0b09;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .8s}
+#load .t{font-size:26px;font-weight:900;letter-spacing:.22em}
+#load .bar{width:280px;height:2px;background:rgba(242,234,217,.15);overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:var(--verm);transition:width .2s}
+#load .p{font:11px var(--mono);color:var(--ink-dim);letter-spacing:.14em}
+#err{position:fixed;inset:auto 30px 28px 30px;z-index:30;background:rgba(120,20,10,.92);padding:12px 16px;font:12px var(--mono);display:none}
+@media (max-width:860px){
+  .brand{top:14px;left:14px;max-width:56vw}
+  .brand .k{font-size:9px;letter-spacing:.16em;margin-bottom:5px}
+  .brand h1{font-size:22px}
+  .brand .en{font-size:8.5px;letter-spacing:.18em;margin-top:5px}
+  .brand .sub{display:none}
+  #states{left:10px;right:10px;bottom:10px;min-width:0;padding:10px 12px;gap:7px}
+  #states .lbl{margin-bottom:2px}
+  #states .seg{gap:5px}
+  #states button{padding:8px 6px;font-size:12px}
+  #states .rows2{display:flex;gap:14px}
+  #cams{right:10px;top:12px;bottom:auto;min-width:0;padding:8px;gap:5px}
+  #cams .lbl{display:none}
+  #cams button{padding:5px 8px;font-size:11px;gap:8px}
+  #cams button span{display:none}
+  #info{left:10px;right:10px;top:auto;bottom:186px;width:auto;padding:11px 14px}
+  #info p{font-size:12px;line-height:1.7}
+  .hotspot .tag{display:none}
+  #info{max-height:38vh;overflow:auto}
+}
+@media (max-width:480px){.brand h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="brand">
+  <div class="k">KAMIKAKUSHI · INTERACTIVE SCENE · M6</div>
+  <h1>神隐之庭</h1>
+  <div class="en">A COURTYARD WHERE THE KARESANSUI REMEMBERS</div>
+  <div class="sub">日式回游庭园 × 隐约科幻灵枢。切换三态、拆解鸟居构造、点击热点、或选择机位漫游。</div>
+</div>
+
+<div id="states" class="panel">
+  <div class="lbl">三态 · STATE</div>
+  <div class="seg">
+    <button data-state="day">昼 · 休眠</button>
+    <button data-state="dusk" class="on">黄昏 · 半觉醒</button>
+    <button data-state="night" class="night">神隐 · 觉醒</button>
+  </div>
+  <div class="lbl">鸟居构造爆炸 · EXPLODE</div>
+  <div class="row"><input id="explode" type="range" min="0" max="100" value="0"><span class="val" id="explodeVal">0%</span></div>
+  <div class="rows2">
+    <label class="toggle"><input id="hotToggle" type="checkbox" checked>显示热点标注</label>
+    <label class="toggle"><input id="autoToggle" type="checkbox">自动环绕</label>
+  </div>
+</div>
+
+<div id="cams" class="panel">
+  <div class="lbl" style="font:700 10px var(--mono);letter-spacing:.2em;color:var(--ink-dim)">机位 · CAMERA</div>
+  <button data-cam="c1">C1 镜池浮空鸟居<span>22mm</span></button>
+  <button data-cam="c2">C2 参道灯笼柱廊<span>24mm</span></button>
+  <button data-cam="z2">Z2 苔庭前庭<span>15mm</span></button>
+  <button data-cam="z3">Z3 灵枢枯山水<span>20mm</span></button>
+</div>
+
+<div id="info" class="panel"><button class="close" id="infoClose">✕</button><h3></h3><p></p></div>
+
+<div id="load"><div class="t">神隐之庭</div><div class="bar"><i id="loadBar"></i></div><div class="p" id="loadP">下载场景模型 0%</div></div>
+<div id="err"></div>
+
+<script>
+/* file:// 直开守卫：ES Module 与 GLB 无法经 file:// 加载，改为显示明确的启动指引 */
+(function () {
+  if (location.protocol !== 'file:') return;
+  var d = document.createElement('div');
+  d.id = 'fileGuard';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(900px 520px at 28% 0%,#1c2636,#0a0d12 62%);color:#f1e8d8;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;padding:7vh 7vw;box-sizing:border-box;overflow:auto';
+  var card = 'border:1px solid #222b37;border-radius:14px;background:#131922;padding:20px 24px;margin-bottom:14px;line-height:2;font-size:15px;color:#c9d1dc';
+  var code = 'background:#0c1118;border:1px solid #222b37;border-radius:6px;padding:2px 8px;color:#ffcf9a;font-family:Consolas,monospace';
+  var k = 'color:#ffb765;font-weight:700;font-size:17px;margin-bottom:8px;letter-spacing:1px';
+  d.innerHTML =
+    '<div style="max-width:900px;margin:0 auto">' +
+    '<div style="font-size:12px;letter-spacing:3.4px;color:#ffb765;margin-bottom:12px">KAMIKAKUSHI · M6 INTERACTIVE SCENE</div>' +
+    '<h1 style="font-size:clamp(28px,4vw,42px);margin:0 0 8px;letter-spacing:3px">请通过本地服务打开交互场景</h1>' +
+    '<p style="color:#94a1b3;font-size:15px;line-height:1.95;margin:8px 0 26px">当前页面是直接双击打开的（<b>file://</b> 协议）。浏览器出于安全策略，会拦截 ES Module 与 3D 场景模型（GLB）的加载，所以场景不会显示。请改用下面任意一种方式：</p>' +
+    '<div style="' + card + '"><div style="' + k + '">方法一 · 双击启动（推荐，无需命令）</div>' +
+    '打开 <code style="' + code + '">06_交互网页</code> 文件夹，双击 <b style="color:#ffe9cc">启动交互场景.bat</b>（作品集根目录也有同名启动器）。<br>会自动启动本地服务并打开浏览器访问 <code style="' + code + '">http://localhost:8765/index.html</code>，使用期间保持黑色命令行窗口开启即可。</div>' +
+    '<div style="' + card + '"><div style="' + k + '">方法二 · 命令行</div>' +
+    '在 <code style="' + code + '">06_交互网页</code> 目录下打开 PowerShell / CMD，执行：<br><code style="' + code + '">python -m http.server 8765</code><br>然后浏览器访问 <code style="' + code + '">http://localhost:8765/index.html</code></div>' +
+    '<div style="' + card + '"><div style="' + k + '">方法三 · 经过总入口页</div>' +
+    '先运行上面任一方式把本地服务开起来，再打开作品集总入口 <code style="' + code + '">index.html</code>，点击「进入 Three.js 交互场景」或「打开交互场景」。总入口页本身可以直接双击打开。</div>' +
+    '<p style="color:#6f7c8e;font-size:12.5px;margin-top:18px">深链示例：<code style="' + code + '">http://localhost:8765/index.html?state=night&amp;explode=55&amp;cam=c1</code></p>' +
+    '</div>';
+  document.body.appendChild(d);
+})();
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const errBox = document.getElementById('err');
+function showErr(m){ errBox.style.display='block'; errBox.textContent = 'ERROR: ' + m; }
+window.addEventListener('error', e => showErr(e.message));
+window.addEventListener('unhandledrejection', e => showErr(String(e.reason)));
+
+// ------------------------------------------------ 基础
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const SMALL = Math.min(window.innerWidth, window.innerHeight) < 700; // 手机/小窗降采样，保帧率
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, SMALL ? 1.5 : 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb28a63);
+scene.fog = new THREE.FogExp2(0xb28a63, 0.0052);
+
+const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 600);
+camera.position.set(31.35, 1.85, -13.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(30.4, 2.55, -28.6);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.52; controls.minDistance = 1.5; controls.maxDistance = 70;
+controls.autoRotateSpeed = 0.6;
+
+const hemi = new THREE.HemisphereLight(0xffe6c8, 0x3a3328, 0.75);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xff9a52, 2.6);
+sun.position.set(-22, 11, -34); scene.add(sun);
+const sunTarget = new THREE.Object3D(); sunTarget.position.set(25, 0, -24); scene.add(sunTarget); sun.target = sunTarget;
+const sealLight = new THREE.PointLight(0x4a6bff, 0, 30, 1.6);
+sealLight.position.set(30.5, 0.9, -28.2); scene.add(sealLight);
+
+// ------------------------------------------------ 状态参数
+const STATES = {
+  day:   { bg: 0xd7e2ec, fogD: 0.0022, hemiSky: 0xffffff, hemiInt: 1.15, hemiGnd: 0x55604a, sunC: 0xfff0d8, sunI: 2.2, sunP: [-14, 32, -22], exp: 1.0, glow: 0.22, core: 0.32, ripple: 0.15, torii: 0.0, blue: 0 },
+  dusk:  { bg: 0xb28a63, fogD: 0.0052, hemiSky: 0xffd9b0, hemiInt: 0.70, hemiGnd: 0x3a2e22, sunC: 0xff9a52, sunI: 2.7, sunP: [-22, 8.5, -34], exp: 1.06, glow: 1.0, core: 1.0, ripple: 1.0, torii: 0.0, blue: 0.0 },
+  night: { bg: 0x070d1c, fogD: 0.0068, hemiSky: 0x5f78c8, hemiInt: 0.34, hemiGnd: 0x0a1020, sunC: 0x6f90ff, sunI: 0.55, sunP: [-16, 18, -30], exp: 1.22, glow: 1.85, core: 1.9, ripple: 1.5, torii: 1.0, blue: 70 }
+};
+let curState = 'dusk';
+const P = JSON.parse(JSON.stringify(STATES.dusk)); // 当前插值参数
+P.bgColor = new THREE.Color(STATES.dusk.bg); P.hemiSkyC = new THREE.Color(STATES.dusk.hemiSky); P.hemiGndC = new THREE.Color(STATES.dusk.hemiGnd); P.sunC = new THREE.Color(STATES.dusk.sunC);
+
+// ------------------------------------------------ 热点
+const HOTSPOTS = [
+  { id: 'H1', pos: [30.5, 4.5, -28.5], name: 'H1 · 浮空鸟居', desc: '朱漆鸟居高 4.8m，立于镜池中央。神隐态整体抬升 1.0m 浮离水面，柱脚涟漪与池底符阵同时亮起。拖动「爆炸」滑块可逐层拆解其构造。' },
+  { id: 'H2', pos: [31.6, 2.0, -15.2], name: 'H2 · 缘侧与障子', desc: '本堂西侧檐廊 +0.45m，半开障子透出和纸暖光。C1 主视觉机位即站在缘侧眼高 +1.85m 望向鸟居。' },
+  { id: 'H3', pos: [9.2, 2.2, -4.0], name: 'H3 · 参道灯笼柱阵', desc: '18 根朱红灯笼柱（柱距 0.90m、高 1.98m）分列青石参道两侧，取意贵船神社，黄昏自入口向苔庭逐根点亮。' },
+  { id: 'H4', pos: [27.9, 0.25, -25.9], name: 'H4 · 池底灵枢符阵', desc: 'Ø9m 符阵盘沉于池底 −0.70m，克莱因蓝只属于「灵枢」；在黄昏与神隐态透过水面可见。' },
+  { id: 'H5', pos: [14.0, 4.8, -11.5], name: 'H5 · 主枫与苔庭', desc: '6.5m 主枫（Poly Haven 资产 + 秋色贴图烘焙）立于苔地，落枫叶散于苔面、砂庭、缘侧与池面。' },
+  { id: 'H6', pos: [27.4, 2.0, -9.5], name: 'H6 · 手水舍', desc: '桧木双坡顶、石钵、内胆水面、竹笕与柄杓，是苔庭通往缘侧的过渡。' },
+  { id: 'H7', pos: [25.6, 1.5, -24.4], name: 'H7 · 六角石灯笼', desc: '园内共 4 座六角石灯笼，火袋内置暖光，黄昏与神隐态点亮，是池岸的暖色锚点。' },
+  { id: 'H8', pos: [33.9, 1.3, -24.2], name: 'H8 · 水中灯笼', desc: '基座沉至池底 −0.70m，火袋露出水面约 1.1m；黄昏亮灯，在池面留下成对倒影。' }
+];
+const hsLayer = document.createElement('div'); document.body.appendChild(hsLayer);
+const hsEls = HOTSPOTS.map(h => {
+  const el = document.createElement('div'); el.className = 'hotspot';
+  el.innerHTML = `<div class="dot">${h.id}</div><div class="tag">${h.name.split('· ')[1]}</div>`;
+  el.addEventListener('click', () => showInfo(h));
+  hsLayer.appendChild(el); return { h, el, v: new THREE.Vector3(...h.pos) };
+});
+const infoBox = document.getElementById('info');
+function showInfo(h){ infoBox.querySelector('h3').textContent = h.name; infoBox.querySelector('p').textContent = h.desc; infoBox.style.display = 'block'; }
+document.getElementById('infoClose').onclick = () => infoBox.style.display = 'none';
+document.getElementById('hotToggle').onchange = e => { hsLayer.style.display = e.target.checked ? 'block' : 'none'; };
+
+// ------------------------------------------------ 相机机位
+const CAMS = {
+  c1: { p: [31.35, 1.85, -13.5], t: [30.4, 2.55, -28.6] },
+  c2: { p: [9.2, 1.6, -0.55], t: [9.2, 2.25, -8.6] },
+  z2: { p: [18.6, 1.65, -4.1], t: [19.6, 2.5, -21.0] },
+  z3: { p: [29.0, 2.55, -15.2], t: [12.8, 2.3, -24.6] }
+};
+let camTween = null;
+function flyTo(key){
+  const c = CAMS[key]; if (!c) return;
+  camTween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...c.p), t1: new THREE.Vector3(...c.t) };
+  document.querySelectorAll('#cams button').forEach(b => b.style.borderColor = b.dataset.cam === key ? 'var(--gold)' : '');
+  const at = document.getElementById('autoToggle'); if (at.checked) { at.checked = false; controls.autoRotate = false; }
+}
+document.querySelectorAll('#cams button').forEach(b => b.onclick = () => flyTo(b.dataset.cam));
+
+// ------------------------------------------------ 状态切换
+function setState(name){
+  if (!STATES[name]) return;
+  curState = name;
+  document.querySelectorAll('#states .seg button').forEach(b => b.classList.toggle('on', b.dataset.state === name));
+}
+document.querySelectorAll('#states .seg button').forEach(b => b.onclick = () => setState(b.dataset.state));
+function snapState(n){
+  setState(n); const T = STATES[n];
+  P.bgColor.set(T.bg); scene.background.copy(P.bgColor); scene.fog.color.set(T.bg); scene.fog.density = T.fogD;
+  hemi.color.set(T.hemiSky); hemi.groundColor.set(T.hemiGnd); hemi.intensity = T.hemiInt;
+  sun.color.set(T.sunC); sun.intensity = T.sunI; sun.position.set(...T.sunP);
+  renderer.toneMappingExposure = T.exp; sealLight.intensity = T.blue;
+  P.glow = T.glow; P.core = T.core; P.ripple = T.ripple; P.torii = T.torii;
+  mats.glow.forEach(m => m.emissiveIntensity = m.userData._e0 * P.glow);
+  mats.core.forEach(m => m.emissiveIntensity = m.userData._e0 * P.core);
+  mats.ripple.forEach(m => m.emissiveIntensity = m.userData._e0 * P.ripple);
+  if (toriiRoot) toriiRoot.position.y = baseToriiY + P.torii;
+}
+document.getElementById('autoToggle').onchange = e => { controls.autoRotate = e.target.checked; };
+
+// ------------------------------------------------ 爆炸滑块
+let explode = 0;
+const expEl = document.getElementById('explode'), expVal = document.getElementById('explodeVal');
+expEl.oninput = () => { explode = (+expEl.value) / 100; expVal.textContent = expEl.value + '%'; };
+
+// ------------------------------------------------ 载入 GLB
+const mats = { glow: [], core: [], ripple: [] };
+let toriiRoot = null, toriiParts = [], baseToriiY = 0;
+const loader = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('./vendor/jsm/libs/draco/gltf/'); // 本地解码器，离线可用
+loader.setDRACOLoader(draco);
+const loadBar = document.getElementById('loadBar'), loadP = document.getElementById('loadP');
+loader.load('./神隐之庭.glb', gltf => {
+  scene.add(gltf.scene);
+  gltf.scene.traverse(o => {
+    if (o.isMesh) {
+      const m = o.material; if (!m) return;
+      if (o.name.includes('Torii')) o.frustumCulled = false;
+      if (m.name && m.emissive) {
+        const n = m.name;
+        if (m.userData._e0 === undefined) m.userData._e0 = m.emissiveIntensity ?? 1;
+        if (/LanternBag|M_PAPER/.test(n)) mats.glow.push(m);
+        else if (/CoreBlue/.test(n)) mats.core.push(m);
+        else if (/Ripple/.test(n)) mats.ripple.push(m);
+      }
+    }
+    if (o.name === 'GB_Torii_ROOT') toriiRoot = o;
+  });
+  if (toriiRoot) {
+    baseToriiY = toriiRoot.position.y;
+    toriiRoot.children.forEach(ch => toriiParts.push({ o: ch, y: ch.position.y, k: expK(ch.name) }));
+  }
+  loadP.textContent = '场景就绪';
+  const loadEl = document.getElementById('load');
+  loadEl.style.opacity = 0;
+  setTimeout(() => loadEl.style.display = 'none', 850);
+  // 深链参数：?state=dusk|day|night & explode=0..100 & cam=c1|c2|z2|z3（用于分享与截图）
+  const q = new URLSearchParams(location.search);
+  if (q.get('cam') && CAMS[q.get('cam')]) { const c = CAMS[q.get('cam')]; camera.position.set(...c.p); controls.target.set(...c.t); document.querySelectorAll('#cams button').forEach(b => b.style.borderColor = b.dataset.cam === q.get('cam') ? 'var(--gold)' : ''); }
+  if (q.get('explode')) { expEl.value = q.get('explode'); expEl.oninput(); }
+  if (q.get('state') && STATES[q.get('state')]) snapState(q.get('state'));
+}, ev => {
+  const p = ev.total ? Math.round(ev.loaded / ev.total * 100) : Math.min(99, Math.round(ev.loaded / 300000));
+  const pc = Math.min(p, 100);
+  loadBar.style.width = pc + '%';
+  loadP.textContent = pc >= 100 ? '解码网格 · 构建场景…' : '下载场景模型 ' + pc + '% · ' + (ev.loaded / 1048576).toFixed(1) + ' MB';
+}, err => { showErr('GLB 加载失败: ' + err.message); });
+
+// 鸟居构造爆炸层级：笠木/岛木/额束/注连绳 向上；贯/楔 中上；柱 不动；柱箍/根巻 向下
+function expK(name){
+  if (/Kasagi|Shimagi|Gakuzuka|Shimenawa|Paper|Onigawara|Ridge/.test(name)) return 1.9;
+  if (/Nuki|Kusabi/.test(name)) return 1.1;
+  if (/Collar|Kamaki|Jinmei/.test(name)) return -1.2;
+  return 0.0;
+}
+
+// ------------------------------------------------ 交互式小 UI
+const tmpV = new THREE.Vector3();
+let last = performance.now();
+function frame(now){
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  const T = STATES[curState]; const k = 1 - Math.pow(0.001, dt);
+  // 状态插值
+  P.bgColor.lerp(new THREE.Color(T.bg), k); scene.background.copy(P.bgColor); scene.fog.color.copy(P.bgColor); scene.fog.density += (T.fogD - scene.fog.density) * k;
+  hemi.color.lerp(new THREE.Color(T.hemiSky), k); hemi.groundColor.lerp(new THREE.Color(T.hemiGnd), k); hemi.intensity += (T.hemiInt - hemi.intensity) * k;
+  sun.color.lerp(new THREE.Color(T.sunC), k); sun.intensity += (T.sunI - sun.intensity) * k;
+  sun.position.lerp(new THREE.Vector3(...T.sunP), k);
+  renderer.toneMappingExposure += (T.exp - renderer.toneMappingExposure) * k;
+  sealLight.intensity += (T.blue - sealLight.intensity) * k;
+  P.glow += (T.glow - P.glow) * k; P.core += (T.core - P.core) * k; P.ripple += (T.ripple - P.ripple) * k; P.torii += (T.torii - P.torii) * k;
+  mats.glow.forEach(m => m.emissiveIntensity = m.userData._e0 * P.glow);
+  mats.core.forEach(m => m.emissiveIntensity = m.userData._e0 * P.core);
+  mats.ripple.forEach(m => m.emissiveIntensity = m.userData._e0 * P.ripple);
+  if (toriiRoot) toriiRoot.position.y = baseToriiY + P.torii + explode * 0.55;
+  if (explode > 0.0001) toriiParts.forEach(p => { p.o.position.y = p.y + p.k * explode * 0.85; });
+  // 相机补间
+  if (camTween) {
+    camTween.t = Math.min(1, camTween.t + dt / 1.6); const e = camTween.t < .5 ? 2 * camTween.t * camTween.t : 1 - Math.pow(-2 * camTween.t + 2, 2) / 2;
+    camera.position.lerpVectors(camTween.p0, camTween.p1, e); controls.target.lerpVectors(camTween.t0, camTween.t1, e);
+    if (camTween.t >= 1) camTween = null;
+  }
+  controls.update();
+  // 热点投影
+  const w = window.innerWidth, h = window.innerHeight;
+  hsEls.forEach(({ el, v }) => {
+    tmpV.copy(v).project(camera);
+    const visible = tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
+    el.style.opacity = visible ? 1 : 0; el.style.pointerEvents = visible ? 'auto' : 'none';
+    el.style.left = ((tmpV.x * 0.5 + 0.5) * w) + 'px';
+    el.style.top = ((-tmpV.y * 0.5 + 0.5) * h) + 'px';
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+// 暴露给调试/截图
+window.KAMIKAKUSHI = { setState, flyTo, setExplode: v => { expEl.value = v; expEl.oninput(); }, scene, camera, controls, renderer };
+</script>
+</body>
+</html>

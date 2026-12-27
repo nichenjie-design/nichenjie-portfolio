@@ -1615,6 +1615,13 @@ section {
           <span class="work-nav-cat">空间设计 · 2026</span>
         </div>
       </a>
+      <a href="#portfolio" class="work-nav-item">
+        <img src="project8-kamikakushi.jpg" alt="神隐之庭" class="work-nav-thumb">
+        <div class="work-nav-text">
+          <span class="work-nav-title">神隐之庭</span>
+          <span class="work-nav-cat">环境设计 · 2026</span>
+        </div>
+      </a>
     </div>
   </nav>
 
@@ -2511,6 +2518,45 @@ var projects = [
       { title: '交付与验证', content: '写实效果图 8 组、正交三视图、编号爆炸图、16 页设计提案；数据引用国家消防救援局公开统计并标注来源。' }
     ],
     tags: ['应急设计', '产品结构', '机构设计', 'CMF', '家居产品', '三视图与爆炸图']
+  },
+  {
+    id: 8,
+    title: 'KAMIKAKUSHI',
+    titleCn: '神隐之庭',
+    categories: ['space', 'aicg'],
+    categoryLabel: '环境设计 / 实时渲染',
+    year: '2026',
+    award: 'Blender × Unreal Engine 5.6 × Three.js × AI 视频',
+    image: 'project8-kamikakushi.jpg',
+    images: ['kami-page-01.jpg', 'kami-page-02.jpg', 'kami-page-03.jpg', 'kami-page-04.jpg', 'kami-page-05.jpg', 'kami-page-06.jpg', 'kami-page-07.jpg', 'kami-page-08.jpg', 'kami-page-09.jpg', 'kami-page-10.jpg'],
+    galleryLabel: '设定、渲染与交互（十页）',
+    video: 'kami-video-ai-24s.mp4',
+    role: '独立完成（全流程）',
+    duration: '2026',
+    client: '个人原创作品',
+    link: 'kami-web/index.html',
+    linkLabel: '在线体验 Three.js 交互场景 ↗',
+    linkNote: '三态切换 · 鸟居爆炸 · 8 处热点 · 可拖动漫游（离线可运行）',
+    desc: [
+      '「神隐之庭 KAMIKAKUSHI」是一座 40×40m 的日式回游庭园，也是一处夜间苏醒的科幻遗迹。设计以「一庭三态」为核心：昼·休眠（冷灰天光、苔绿衬朱红）、黄昏·半觉醒（和纸提灯逐盏点亮、池底渗出克莱因蓝符阵）、神隐·觉醒（朱红鸟居浮离水面 1.0m、涟漪成环、砂纹泛光）。科幻只做线索——#002FA7 只属于「灵枢」，其余保持写实暖调。',
+      '项目独立完成全流程 7 个阶段（M0–M6）：设计定稿（平面分区、剖面 A–A、三态色板与 8 处热点 H1–H8）→ Blender 白盒 → 细化至 1,000+ 对象 → 26 套世界坐标驱动程序化 PBR 材质与三态灯光 → Unreal Engine 5.6.1 实机组装（34 组网格、材质实例、SkyAtmosphere / 高度雾 / 22 盏点光）与 20 机位渲染 → 20 秒 Cycles 成片（480 帧 + 程序化配乐）→ Three.js 交互网页。',
+      '影像部分：Cycles GPU OptiX 逐帧输出 20 秒成片与竖版 9:16；LevelSequence + Movie Render Queue 输出 24 秒 1080p 实机漫游；再以该漫游为底片，用 AI 视频→视频逐段重制（4 段 × 6s；灯笼改方形木框和纸灯、旧石板参道、薄暮体积雾），24 秒 AI 写实版配 24s 程序化配乐（梵钟高潮对齐鸟居）。另产出 20 张 2560×1440 AI 效果图。',
+      '交互网页把最终模型重烘焙为 Three.js r160 场景：三态平滑插值、鸟居分层爆炸滑块、H1–H8 热点、四机位与深链分享；通过 DRACO 压缩、景石焊接后减面与贴图降采样，GLB 从 53.4MB 压至 6.4MB（−88%），本地约 3 秒就绪，并完成 ≤860px 移动端适配。'
+    ],
+    highlights: [
+      '一庭三态环境叙事：同一套光照与自发光参数在 Blender / UE / Three.js 三端对齐',
+      '全流程 M0–M6：设计定稿 → 白盒 → 1,000+ 对象细化 → 26 套程序化 PBR 材质 → UE 20 机位 → 成片 → 交互网页',
+      'UE 实机：34 组网格、34 个材质实例、SkyAtmosphere + 高度雾 + 22 盏点光；LevelSequence + MRQ 输出 24s 1080p 漫游',
+      'AI 影像：20 张 2560×1440 AI 效果图；以 UE 漫游为底片做视频→视频 24s 写实化成片（720p / 24fps）',
+      '交互与优化：GLB 53.4MB → 6.4MB（−88%）、约 3 秒就绪、8 处热点、移动端适配'
+    ],
+    sections: [
+      { title: '设计概念', content: '以「神隐」为题，让同一座庭园在昼·休眠 / 黄昏·半觉醒 / 神隐·觉醒三种状态间切换；科幻只做线索，克莱因蓝 #002FA7 只属于「灵枢」。' },
+      { title: '制作流程', content: 'M0 设计定稿 → M1 白盒 → M2 细化 → M3 程序化材质与 Cycles 灯光 → M4 UE 5.6.1 组装与 20 机位 → M5 20s Cycles 成片 → M6 Three.js 交互 + AI 效果图 + AI 写实化视频。' },
+      { title: '影像与 AI', content: 'M5 为 Cycles 480 帧引擎准确版（1600×900）；AI 写实版以 UE 实机漫游 24s 为底片，四段 6s 视频→视频重制、两处 0.5s 叠化对齐时间线，配 24s 程序化配乐（梵钟高潮 19.1s 对齐鸟居）。' },
+      { title: '交互与优化', content: 'Three.js r160 可交互场景：三态插值、鸟居爆炸、H1–H8 热点、四机位、深链；DRACO 压缩 + 焊接减面 + 贴图降采样，GLB 53.4MB → 6.4MB（−88%），≤860px 移动端适配。' }
+    ],
+    tags: ['环境设计', '空间设计', '实时渲染', 'UE5', 'AI 视频', 'AICG设计', 'Three.js', '程序化材质']
   }
 ];
 
